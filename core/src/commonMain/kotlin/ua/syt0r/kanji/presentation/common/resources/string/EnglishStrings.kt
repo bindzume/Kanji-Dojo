@@ -571,6 +571,9 @@ object EnglishCommonPracticeStrings : CommonPracticeStrings {
     override val cramAgainButton: (Int) -> String = { "Cram Again ($it)" }
     override val cramAgainSelectPrompt: String = "Select items to cram again"
 
+    override val addToDeckButton: (Int) -> String = { "Add to Deck ($it)" }
+    override val addToDeckSelectPrompt: String = "Select items to add to deck"
+
     override val summaryTimeSpentValue: (Duration) -> String = { formatDuration(it) }
 
     override val earlyFinishDialogTitle: String = "Finish practice?"

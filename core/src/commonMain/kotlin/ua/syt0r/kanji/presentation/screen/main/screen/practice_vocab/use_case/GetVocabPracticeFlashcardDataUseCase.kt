@@ -49,7 +49,8 @@ class DefaultGetVocabPracticeFlashcardDataUseCase(
                 )
             },
             showMeaningInFront = descriptor.translationInFont,
-            vocabReference = card.toInfoScreenData()
+            vocabReference = card.toInfoScreenData(),
+            cardData = card.card.data
         )
     }
 

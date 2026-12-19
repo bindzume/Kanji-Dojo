@@ -9,6 +9,7 @@ import ua.syt0r.kanji.core.app_data.data.FuriganaString
 import ua.syt0r.kanji.core.srs.SrsCard
 import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.core.stroke_evaluator.KanjiStrokeEvaluator
+import ua.syt0r.kanji.core.user_data.database.VocabCardData
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenData
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CharacterWriterConfiguration
@@ -101,6 +102,8 @@ data class CharacterWriterData(
 
 sealed interface VocabPracticeItemData {
 
+    val cardData: VocabCardData
+
     fun toReviewState(coroutineScope: CoroutineScope): MutableVocabReviewState
 
     data class Flashcard(
@@ -109,7 +112,8 @@ sealed interface VocabPracticeItemData {
         val meaning: String,
         val exampleSentence: VocabExampleSentence?,
         val showMeaningInFront: Boolean,
-        val vocabReference: InfoScreenData.Vocab
+        val vocabReference: InfoScreenData.Vocab,
+        override val cardData: VocabCardData
     ) : VocabPracticeItemData {
 
         override fun toReviewState(
@@ -134,6 +138,7 @@ sealed interface VocabPracticeItemData {
         val correctAnswer: String,
         val showMeaning: Boolean,
         val vocabReference: InfoScreenData.Vocab,
+        override val cardData: VocabCardData
     ) : VocabPracticeItemData {
         override fun toReviewState(
             coroutineScope: CoroutineScope
@@ -155,7 +160,8 @@ sealed interface VocabPracticeItemData {
         val writerData: List<Pair<String, CharacterWriterData?>>,
         val vocabReference: InfoScreenData.Vocab,
         val kanaReading: String,
-        val showKanaReading: Boolean
+        val showKanaReading: Boolean,
+        override val cardData: VocabCardData
     ) : VocabPracticeItemData {
 
         override fun toReviewState(

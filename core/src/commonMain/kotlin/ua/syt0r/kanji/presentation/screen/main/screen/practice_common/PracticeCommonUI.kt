@@ -666,6 +666,24 @@ fun PracticeSummaryEmptyList() {
 }
 
 @Composable
+fun PracticeSummaryActionButton(
+    text: String,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        shape = MaterialTheme.shapes.medium
+    ) {
+        Text(text = text)
+    }
+}
+
+@Composable
 fun RowScope.PracticeSummaryInfoLabel(
     title: String,
     data: String
@@ -695,10 +713,23 @@ fun PracticeSummaryItem(
     header: @Composable () -> Unit,
     totalReviews: Deferred<Int>,
     nextInterval: Duration,
+    selected: Boolean,
+    onSelectionChange: (Boolean) -> Unit,
     onClick: () -> Unit
 ) {
     AppListItem(
-        leadingContent = { Text(index.plus(1).toString()) },
+        leadingContent = {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Checkbox(
+                    checked = selected,
+                    onCheckedChange = onSelectionChange
+                )
+                Text(index.plus(1).toString())
+            }
+        },
         onClick = onClick,
         headlineContent = header,
         supportingContent = {

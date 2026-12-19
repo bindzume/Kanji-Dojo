@@ -6,6 +6,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.serialization.Serializable
 import ua.syt0r.kanji.core.app_data.data.FuriganaString
 import ua.syt0r.kanji.core.srs.SrsCardKey
+import ua.syt0r.kanji.core.user_data.database.VocabCardData
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenData
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CharacterWriterState
@@ -122,6 +123,7 @@ data class VocabPracticeReviewState(
 data class VocabSummaryItem(
     val reading: FuriganaString,
     val vocabReference: InfoScreenData.Vocab,
+    val cardData: VocabCardData,
     override val totalReviews: Deferred<Int>,
     override val nextInterval: Duration,
     val fails: Int = 0,

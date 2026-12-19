@@ -554,6 +554,9 @@ object JapaneseCommonPracticeStrings : CommonPracticeStrings {
     override val cramAgainButton: (Int) -> String = { "もう一度詰め込む ($it)" }
     override val cramAgainSelectPrompt: String = "もう一度練習する項目を選択"
 
+    override val addToDeckButton: (Int) -> String = { "デッキに追加 ($it)" }
+    override val addToDeckSelectPrompt: String = "デッキに追加する項目を選択"
+
     override val summaryTimeSpentValue: (Duration) -> String = { formatDuration(it) }
 
     override val earlyFinishDialogTitle: String = "練習を終了しますか？"

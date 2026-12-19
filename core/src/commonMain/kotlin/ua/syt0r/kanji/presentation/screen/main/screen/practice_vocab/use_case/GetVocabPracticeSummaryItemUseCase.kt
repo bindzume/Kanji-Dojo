@@ -18,6 +18,7 @@ class DefaultGetVocabPracticeSummaryItemUseCase : GetVocabPracticeSummaryItemUse
             is VocabPracticeItemData.Flashcard -> VocabSummaryItem(
                 reading = state.reading,
                 vocabReference = state.vocabReference,
+                cardData = state.cardData,
                 totalReviews = totalReviews,
                 nextInterval = item.srsCard.interval,
                 fails = item.fails,
@@ -28,6 +29,7 @@ class DefaultGetVocabPracticeSummaryItemUseCase : GetVocabPracticeSummaryItemUse
             is VocabPracticeItemData.Reading -> VocabSummaryItem(
                 reading = state.revealedReading,
                 vocabReference = state.vocabReference,
+                cardData = state.cardData,
                 totalReviews = totalReviews,
                 nextInterval = item.srsCard.interval,
                 fails = item.fails,
@@ -38,6 +40,7 @@ class DefaultGetVocabPracticeSummaryItemUseCase : GetVocabPracticeSummaryItemUse
             is VocabPracticeItemData.Writing -> VocabSummaryItem(
                 reading = state.summaryReading,
                 vocabReference = state.vocabReference,
+                cardData = state.cardData,
                 totalReviews = totalReviews,
                 nextInterval = item.srsCard.interval,
                 fails = item.fails,

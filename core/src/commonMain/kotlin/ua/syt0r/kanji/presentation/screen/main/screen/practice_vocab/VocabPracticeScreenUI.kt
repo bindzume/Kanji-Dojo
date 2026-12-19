@@ -1,13 +1,13 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,11 +28,13 @@ import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.snapToBiggerContainerCrossfadeTransitionSpec
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
+import ua.syt0r.kanji.presentation.dialog.SaveWordsDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationContainer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationItemsSelector
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationOption
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeEarlyFinishDialog
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSummaryActionButton
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSummaryContainer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CramPracticeSummaryItem
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSummaryEmptyList
@@ -272,36 +274,53 @@ private fun ScreenSummary(
 ) {
 
     val selectedIndices = remember { mutableStateMapOf<Int, Boolean>() }
+    var cardsToAddToDeck by remember { mutableStateOf<List<VocabSummaryItem>?>(null) }
 
-    val cramFooter: (@Composable () -> Unit)? = if (screenState.isCramMode && onCramAgain != null) {
-        {
-            val selectedItems = screenState.results.filterIndexed { index, _ ->
-                selectedIndices[index] == true
-            }
-            Button(
-                onClick = { onCramAgain(selectedItems) },
-                enabled = selectedItems.isNotEmpty(),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                shape = MaterialTheme.shapes.medium
-            ) {
-                Text(
+    val selectedItems = screenState.results.filterIndexed { index, _ ->
+        selectedIndices[index] == true
+    }
+
+    val summaryFooter: @Composable () -> Unit = {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (screenState.isCramMode && onCramAgain != null) {
+                PracticeSummaryActionButton(
                     text = if (selectedItems.isEmpty()) {
                         resolveString { commonPractice.cramAgainSelectPrompt }
                     } else {
                         resolveString { commonPractice.cramAgainButton(selectedItems.size) }
-                    }
+                    },
+                    enabled = selectedItems.isNotEmpty(),
+                    onClick = { onCramAgain(selectedItems) }
                 )
             }
+            PracticeSummaryActionButton(
+                text = if (selectedItems.isEmpty()) {
+                    resolveString { commonPractice.addToDeckSelectPrompt }
+                } else {
+                    resolveString { commonPractice.addToDeckButton(selectedItems.size) }
+                },
+                enabled = selectedItems.isNotEmpty(),
+                onClick = { cardsToAddToDeck = selectedItems }
+            )
         }
-    } else null
+    }
+
+    cardsToAddToDeck?.let { items ->
+        SaveWordsDialog(
+            cards = items.map { it.cardData },
+            onSaved = { selectedIndices.clear() },
+            onDismissRequest = { cardsToAddToDeck = null }
+        )
+    }
 
     PracticeSummaryContainer(
         practiceDuration = screenState.practiceDuration,
         summaryItemsCount = screenState.results.size,
         onFinishClick = onFinishClick,
-        extraFooterContent = cramFooter
+        extraFooterContent = summaryFooter
     ) {
 
         screenState.results.takeIf { it.isNotEmpty() }
@@ -332,6 +351,8 @@ private fun ScreenSummary(
                         },
                         totalReviews = item.totalReviews,
                         nextInterval = item.nextInterval,
+                        selected = selectedIndices[index] == true,
+                        onSelectionChange = { selectedIndices[index] = it },
                         onClick = { onVocabClick(item) }
                     )
                 }

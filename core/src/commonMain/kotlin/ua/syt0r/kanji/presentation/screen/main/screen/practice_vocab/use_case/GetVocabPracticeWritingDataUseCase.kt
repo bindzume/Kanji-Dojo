@@ -77,7 +77,8 @@ class DefaultGetVocabPracticeWritingDataUseCase(
             writerData = writerData,
             vocabReference = card.toInfoScreenData(),
             showKanaReading = descriptor.showKanaReading,
-            kanaReading = card.kanaReading
+            kanaReading = card.kanaReading,
+            cardData = card.card.data
         )
     }
 

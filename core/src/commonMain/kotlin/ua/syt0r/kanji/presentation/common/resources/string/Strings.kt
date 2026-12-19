@@ -551,6 +551,9 @@ interface CommonPracticeStrings {
     val cramAgainButton: (Int) -> String
     val cramAgainSelectPrompt: String
 
+    val addToDeckButton: (Int) -> String
+    val addToDeckSelectPrompt: String
+
     val summaryTimeSpentValue: (Duration) -> String
 
     val earlyFinishDialogTitle: String

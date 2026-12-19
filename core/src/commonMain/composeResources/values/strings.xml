@@ -91,6 +91,7 @@
 
     <string name="save_letters_dialog_title">Add letters to deck</string>
     <string name="save_letters_dialog_contains">Already contains: %1$s</string>
+    <string name="save_words_dialog_title">Add words to deck</string>
     <string name="save_word_dialog_title">Add %1$s to vocab deck</string>
     <string name="save_word_dialog_contains_hint">Already contains</string>
     <string name="save_word_dialog_create_deck_button">Create New Deck</string>

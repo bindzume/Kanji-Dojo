@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -64,6 +63,7 @@ import ua.syt0r.kanji.presentation.common.MultiplatformBackHandler
 import ua.syt0r.kanji.presentation.common.resolveString
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
+import ua.syt0r.kanji.presentation.dialog.SaveLettersDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CramPracticeSummaryItem
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationCharactersPreview
@@ -72,6 +72,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeCo
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationItemsSelector
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationOption
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeEarlyFinishDialog
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSummaryActionButton
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSummaryContainer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSummaryEmptyList
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSummaryInfoLabel
@@ -360,30 +361,47 @@ private fun SummaryState(
 ) {
 
     val selectedIndices = remember { mutableStateMapOf<Int, Boolean>() }
+    var lettersToAddToDeck by remember { mutableStateOf<List<String>?>(null) }
 
-    val cramFooter: (@Composable () -> Unit)? = if (screenState.isCramMode && onCramAgain != null) {
-        {
-            val selectedItems = screenState.items.filterIndexed { index, _ ->
-                selectedIndices[index] == true
-            }
-            Button(
-                onClick = { onCramAgain(selectedItems) },
-                enabled = selectedItems.isNotEmpty(),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                shape = MaterialTheme.shapes.medium
-            ) {
-                Text(
+    val selectedItems = screenState.items.filterIndexed { index, _ ->
+        selectedIndices[index] == true
+    }
+
+    val summaryFooter: @Composable () -> Unit = {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (screenState.isCramMode && onCramAgain != null) {
+                PracticeSummaryActionButton(
                     text = if (selectedItems.isEmpty()) {
                         resolveString { commonPractice.cramAgainSelectPrompt }
                     } else {
                         resolveString { commonPractice.cramAgainButton(selectedItems.size) }
-                    }
+                    },
+                    enabled = selectedItems.isNotEmpty(),
+                    onClick = { onCramAgain(selectedItems) }
                 )
             }
+            PracticeSummaryActionButton(
+                text = if (selectedItems.isEmpty()) {
+                    resolveString { commonPractice.addToDeckSelectPrompt }
+                } else {
+                    resolveString { commonPractice.addToDeckButton(selectedItems.size) }
+                },
+                enabled = selectedItems.isNotEmpty(),
+                onClick = { lettersToAddToDeck = selectedItems.map { it.letter } }
+            )
         }
-    } else null
+    }
+
+    lettersToAddToDeck?.let { letters ->
+        SaveLettersDialog(
+            letters = letters,
+            onSaved = { selectedIndices.clear() },
+            onDismissRequest = { lettersToAddToDeck = null }
+        )
+    }
 
     PracticeSummaryContainer(
         practiceDuration = screenState.duration,
@@ -397,7 +415,7 @@ private fun SummaryState(
                 )
             }
         },
-        extraFooterContent = cramFooter
+        extraFooterContent = summaryFooter
     ) {
 
         screenState.items.takeIf { it.isNotEmpty() }
@@ -418,6 +436,8 @@ private fun SummaryState(
                         header = { Text(text = item.letter) },
                         totalReviews = item.totalReviews,
                         nextInterval = item.nextInterval,
+                        selected = selectedIndices[index] == true,
+                        onSelectionChange = { selectedIndices[index] = it },
                         onClick = { onItemClick(item) }
                     )
                 }
