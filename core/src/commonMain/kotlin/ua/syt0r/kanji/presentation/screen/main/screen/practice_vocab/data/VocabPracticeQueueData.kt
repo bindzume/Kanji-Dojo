@@ -26,12 +26,14 @@ sealed interface VocabPracticeQueueState {
     data class Review(
         val state: MutableVocabReviewState,
         val progress: PracticeQueueProgress,
-        val answers: PracticeAnswers
+        val answers: PracticeAnswers,
+        val isCramMode: Boolean = false
     ) : VocabPracticeQueueState
 
     data class Summary(
         val duration: Duration,
-        val items: List<VocabSummaryItem>
+        val items: List<VocabSummaryItem>,
+        val isCramMode: Boolean = false
     ) : VocabPracticeQueueState
 
 }
@@ -43,6 +45,7 @@ data class VocabPracticeQueueItem(
     override val deckId: Long,
     override val repeats: Int,
     override val totalMistakes: Int,
+    override val fails: Int = 0,
     override val data: Deferred<VocabPracticeItemData>,
 ) : PracticeQueueItem<VocabPracticeQueueItem> {
 
@@ -50,7 +53,8 @@ data class VocabPracticeQueueItem(
         return copy(
             srsCard = answer.srsAnswer.card,
             repeats = repeats + 1,
-            totalMistakes = totalMistakes + answer.mistakes
+            totalMistakes = totalMistakes + answer.mistakes,
+            fails = if (answer.srsAnswer.grade == 1) fails + 1 else fails
         )
     }
 

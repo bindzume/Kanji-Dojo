@@ -37,7 +37,17 @@ fun VocabPracticeScreen(
             )
         },
         navigateBack = { mainNavigationState.navigateBack() },
-        finishPractice = { viewModel.finishPractice() }
+        finishPractice = { viewModel.finishPractice() },
+        onCramAgain = { selectedItems ->
+            val newConfig = VocabPracticeScreenConfiguration(
+                cards = selectedItems.map {
+                    VocabPracticeScreenConfiguration.Card(it.cardId, it.deckId)
+                },
+                practiceType = configuration.practiceType,
+                defaultCramMode = true
+            )
+            mainNavigationState.navigate(MainDestination.VocabPractice(newConfig))
+        }
     )
 
 }

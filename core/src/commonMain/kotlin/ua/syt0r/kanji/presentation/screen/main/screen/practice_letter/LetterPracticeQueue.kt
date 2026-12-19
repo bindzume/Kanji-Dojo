@@ -71,6 +71,8 @@ class DefaultLetterPracticeQueue(
                     letter = queueItem.descriptor.character,
                     nextInterval = queueItem.srsCard.interval,
                     totalReviews = totalReviews,
+                    fails = queueItem.fails,
+                    deckId = queueItem.deckId,
                     strokeCount = data.strokes.size,
                     mistakes = queueItem.totalMistakes,
                 )
@@ -80,7 +82,9 @@ class DefaultLetterPracticeQueue(
                 LetterPracticeSummaryItem.Reading(
                     letter = queueItem.descriptor.character,
                     totalReviews = totalReviews,
-                    nextInterval = queueItem.srsCard.interval
+                    nextInterval = queueItem.srsCard.interval,
+                    fails = queueItem.fails,
+                    deckId = queueItem.deckId
                 )
             }
 
@@ -101,15 +105,20 @@ class DefaultLetterPracticeQueue(
             data = item.data.await(),
             currentItemRepeat = item.repeats,
             progress = getProgress(),
-            answers = answers
+            answers = answers,
+            isCramMode = isCramMode
         )
     }
 
     override fun getSummaryState(): LetterPracticeQueueState {
         val instant = timeUtils.now()
+        val items = summaryItems.values.toList().let {
+            if (isCramMode) it.sortedByDescending { item -> item.fails } else it
+        }
         return LetterPracticeQueueState.Summary(
             duration = instant - practiceStartInstant,
-            items = summaryItems.values.toList()
+            items = items,
+            isCramMode = isCramMode
         )
     }
 

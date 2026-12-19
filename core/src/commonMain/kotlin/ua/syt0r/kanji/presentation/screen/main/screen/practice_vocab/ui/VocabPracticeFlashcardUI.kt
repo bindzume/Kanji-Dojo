@@ -26,6 +26,7 @@ import ua.syt0r.kanji.presentation.common.AutopaddedScrollableColumn
 import ua.syt0r.kanji.presentation.common.theme.Dimens
 import ua.syt0r.kanji.presentation.common.ui.CenteredBoxWithSide
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CramFlashcardAnswerButtonsRow
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.FlashcardPracticeAnswerButtonsRow
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswers
@@ -37,18 +38,28 @@ fun VocabPracticeFlashcardUI(
     answers: PracticeAnswers,
     onRevealAnswerClick: () -> Unit,
     onNextClick: (PracticeAnswer) -> Unit,
-    onInfoClick: () -> Unit
+    onInfoClick: () -> Unit,
+    isCramMode: Boolean = false
 ) {
 
     AutopaddedScrollableColumn(
         modifier = Modifier.fillMaxSize(),
         bottomOverlayContent = {
-            FlashcardPracticeAnswerButtonsRow(
-                answers = answers,
-                showAnswer = reviewState.showAnswer,
-                onRevealAnswerClick = onRevealAnswerClick,
-                onAnswerClick = onNextClick
-            )
+            if (isCramMode) {
+                CramFlashcardAnswerButtonsRow(
+                    answers = answers,
+                    showAnswer = reviewState.showAnswer,
+                    onRevealAnswerClick = onRevealAnswerClick,
+                    onAnswerClick = onNextClick
+                )
+            } else {
+                FlashcardPracticeAnswerButtonsRow(
+                    answers = answers,
+                    showAnswer = reviewState.showAnswer,
+                    onRevealAnswerClick = onRevealAnswerClick,
+                    onAnswerClick = onNextClick
+                )
+            }
         }
     ) {
 

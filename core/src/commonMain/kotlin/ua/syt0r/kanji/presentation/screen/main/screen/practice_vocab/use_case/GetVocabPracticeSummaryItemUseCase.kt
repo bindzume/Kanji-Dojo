@@ -19,21 +19,30 @@ class DefaultGetVocabPracticeSummaryItemUseCase : GetVocabPracticeSummaryItemUse
                 reading = state.reading,
                 vocabReference = state.vocabReference,
                 totalReviews = totalReviews,
-                nextInterval = item.srsCard.interval
+                nextInterval = item.srsCard.interval,
+                fails = item.fails,
+                cardId = item.descriptor.cardId,
+                deckId = item.deckId
             )
 
             is VocabPracticeItemData.Reading -> VocabSummaryItem(
                 reading = state.revealedReading,
                 vocabReference = state.vocabReference,
                 totalReviews = totalReviews,
-                nextInterval = item.srsCard.interval
+                nextInterval = item.srsCard.interval,
+                fails = item.fails,
+                cardId = item.descriptor.cardId,
+                deckId = item.deckId
             )
 
             is VocabPracticeItemData.Writing -> VocabSummaryItem(
                 reading = state.summaryReading,
                 vocabReference = state.vocabReference,
                 totalReviews = totalReviews,
-                nextInterval = item.srsCard.interval
+                nextInterval = item.srsCard.interval,
+                fails = item.fails,
+                cardId = item.descriptor.cardId,
+                deckId = item.deckId
             )
         }
     }

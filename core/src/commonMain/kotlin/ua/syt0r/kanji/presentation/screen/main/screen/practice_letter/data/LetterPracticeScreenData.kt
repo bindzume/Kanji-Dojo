@@ -25,6 +25,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.use_case.L
 data class LetterPracticeScreenConfiguration(
     val practiceType: ScreenLetterPracticeType,
     val cards: List<Card>,
+    val defaultCramMode: Boolean = false
 ) {
 
     @Serializable
@@ -92,7 +93,8 @@ sealed interface LetterPracticeReviewState {
         override val itemData: LetterPracticeItemData.WritingData,
         val answers: PracticeAnswers,
         val studyWriterState: CharacterWriterState?,
-        val reviewWriterState: CharacterWriterState
+        val reviewWriterState: CharacterWriterState,
+        val isCramMode: Boolean = false
     ) : LetterPracticeReviewState {
         val isStudyMode = mutableStateOf(value = studyWriterState != null)
         val writerState: State<CharacterWriterState> = derivedStateOf {
@@ -104,7 +106,8 @@ sealed interface LetterPracticeReviewState {
         override val layout: LetterPracticeLayoutConfiguration.ReadingLayoutConfiguration,
         override val itemData: LetterPracticeItemData.ReadingData,
         val answers: PracticeAnswers,
-        val revealed: MutableState<Boolean> = mutableStateOf(false)
+        val revealed: MutableState<Boolean> = mutableStateOf(false),
+        val isCramMode: Boolean = false
     ) : LetterPracticeReviewState
 
 }

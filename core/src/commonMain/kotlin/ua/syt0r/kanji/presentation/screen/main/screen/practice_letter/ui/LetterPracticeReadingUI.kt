@@ -43,6 +43,7 @@ import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
 import ua.syt0r.kanji.presentation.common.ui.TinyCircularProgressBar
 import ua.syt0r.kanji.presentation.dialog.SaveWordDialog
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CramFlashcardAnswerButtonsRow
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.FlashcardPracticeAnswerButtonsRow
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.LetterPracticeScreenContract
@@ -133,12 +134,21 @@ fun LetterPracticeReadingUI(
 
         }
 
-        FlashcardPracticeAnswerButtonsRow(
-            answers = reviewState.answers,
-            showAnswer = reviewState.revealed,
-            onRevealAnswerClick = { reviewState.revealed.value = true },
-            onAnswerClick = onNextClick,
-        )
+        if (reviewState.isCramMode) {
+            CramFlashcardAnswerButtonsRow(
+                answers = reviewState.answers,
+                showAnswer = reviewState.revealed,
+                onRevealAnswerClick = { reviewState.revealed.value = true },
+                onAnswerClick = onNextClick,
+            )
+        } else {
+            FlashcardPracticeAnswerButtonsRow(
+                answers = reviewState.answers,
+                showAnswer = reviewState.revealed,
+                onRevealAnswerClick = { reviewState.revealed.value = true },
+                onAnswerClick = onNextClick,
+            )
+        }
 
     }
 

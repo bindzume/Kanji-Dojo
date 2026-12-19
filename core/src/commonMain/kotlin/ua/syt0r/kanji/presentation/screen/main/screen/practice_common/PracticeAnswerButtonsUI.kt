@@ -164,6 +164,7 @@ fun ExpandablePracticeAnswerButtonsRow(
     state: State<ExpandableVocabPracticeAnswersRowState>,
     onClick: (PracticeAnswer) -> Unit,
     modifier: Modifier = Modifier,
+    isCramMode: Boolean = false,
 ) {
 
     AnimatedContent(
@@ -175,12 +176,21 @@ fun ExpandablePracticeAnswerButtonsRow(
 
         val offset = animateFloatAsState(if (data.showButton) 0f else 1f)
 
-        PracticeAnswerButtonsRow(
-            answers = data.answers,
-            onClick = onClick,
-            enableKeyboardControls = data.showButton,
-            modifier = Modifier.graphicsLayer { translationY = size.height * offset.value },
-        )
+        if (isCramMode) {
+            CramAnswerButtonsRow(
+                answers = data.answers,
+                onClick = onClick,
+                enableKeyboardControls = data.showButton,
+                modifier = Modifier.graphicsLayer { translationY = size.height * offset.value },
+            )
+        } else {
+            PracticeAnswerButtonsRow(
+                answers = data.answers,
+                onClick = onClick,
+                enableKeyboardControls = data.showButton,
+                modifier = Modifier.graphicsLayer { translationY = size.height * offset.value },
+            )
+        }
 
     }
 
@@ -304,4 +314,137 @@ private fun SrsWholeRowButton(
 
     }
 
+}
+
+@Composable
+fun CramAnswerButtonsRow(
+    answers: PracticeAnswers,
+    enableKeyboardControls: Boolean = true,
+    onClick: (PracticeAnswer) -> Unit,
+    modifier: Modifier = Modifier
+) {
+
+    val keyboardControlsModifier = if (enableKeyboardControls) {
+        val focusRequester = remember { FocusRequester() }
+        LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
+        Modifier.focusable()
+            .focusRequester(focusRequester)
+            .onKeyEvent { event ->
+                if (event.type != KeyEventType.KeyUp) return@onKeyEvent false
+
+                val answer = when (event.key) {
+                    Key.One -> answers.again
+                    Key.Two -> answers.good
+                    else -> null
+                }
+
+                answer?.let { onClick(it); true } ?: false
+            }
+    } else {
+        Modifier
+    }
+
+    PracticeAnswerButtonsContainer(
+        modifier = modifier.then(keyboardControlsModifier)
+    ) {
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState())
+                .widthIn(min = 400.dp)
+                .padding(horizontal = 20.dp)
+                .width(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            CramButton(
+                label = resolveString { commonPractice.failButton },
+                onClick = { onClick(answers.again) },
+                color = MaterialTheme.colorScheme.error
+            )
+            CramButton(
+                label = resolveString { commonPractice.passButton },
+                onClick = { onClick(answers.good) },
+                color = MaterialTheme.extraColorScheme.success
+            )
+        }
+    }
+
+}
+
+@Composable
+fun CramFlashcardAnswerButtonsRow(
+    answers: PracticeAnswers,
+    showAnswer: State<Boolean>,
+    onRevealAnswerClick: () -> Unit,
+    onAnswerClick: (PracticeAnswer) -> Unit
+) {
+
+    Box(
+        modifier = Modifier.height(IntrinsicSize.Max)
+    ) {
+
+        val hiddenButton = @Composable { isVisible: Boolean ->
+            val focusRequester = remember { FocusRequester() }
+            LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
+            SrsWholeRowButton(
+                text = resolveString { commonPractice.flashcardRevealButton },
+                onClick = onRevealAnswerClick,
+                modifier = Modifier
+                    .graphicsLayer { if (!isVisible) alpha = 0f }
+                    .focusable()
+                    .focusRequester(focusRequester)
+                    .onKeyEvent {
+                        if (it.type == KeyEventType.KeyUp && it.key == Key.Spacebar) {
+                            onRevealAnswerClick()
+                            true
+                        } else false
+                    }
+            )
+
+        }
+
+        val revealedButton = @Composable { isVisible: Boolean ->
+            CramAnswerButtonsRow(
+                answers = answers,
+                enableKeyboardControls = isVisible,
+                onClick = { if (isVisible) onAnswerClick(it) },
+                modifier = Modifier.graphicsLayer { if (!isVisible) alpha = 0f }
+            )
+        }
+
+        when (showAnswer.value) {
+            false -> {
+                revealedButton(false)
+                hiddenButton(true)
+            }
+
+            true -> {
+                hiddenButton(false)
+                revealedButton(true)
+            }
+        }
+
+    }
+}
+
+@Composable
+private fun RowScope.CramButton(
+    label: String,
+    color: Color,
+    onClick: () -> Unit
+) {
+    Text(
+        text = label,
+        style = MaterialTheme.typography.titleMedium.copy(
+            shadow = Shadow(color = color, blurRadius = SrsAnswerButtonTextBlurRadius)
+        ),
+        color = color,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .weight(1f)
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 16.dp)
+    )
 }

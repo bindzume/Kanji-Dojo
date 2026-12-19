@@ -543,6 +543,13 @@ interface CommonPracticeStrings {
     val hardButton: String
     val goodButton: String
     val easyButton: String
+    val passButton: String
+    val failButton: String
+
+    val cramModeTitle: String
+    val cramModeMessage: String
+    val cramAgainButton: (Int) -> String
+    val cramAgainSelectPrompt: String
 
     val summaryTimeSpentValue: (Duration) -> String
 

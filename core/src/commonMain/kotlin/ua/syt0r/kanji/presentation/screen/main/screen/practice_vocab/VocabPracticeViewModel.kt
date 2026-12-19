@@ -47,7 +47,8 @@ class VocabPracticeViewModel(
             val selectorState = PracticeConfigurationCardsSelectorState(
                 cardsCount = configuration.cards.size,
                 shuffle = mutableStateOf(practicePreferences.shuffle.get()),
-                newCardsOrder = mutableStateOf(practicePreferences.newCardsOrder.get())
+                newCardsOrder = mutableStateOf(practicePreferences.newCardsOrder.get()),
+                cramMode = mutableStateOf(configuration.defaultCramMode)
             )
 
             _state.value = ScreenState.Configuration(
@@ -86,7 +87,8 @@ class VocabPracticeViewModel(
             }
 
             practiceQueue.initialize(
-                items = getQueueDataUseCase(configuration, configurationState)
+                items = getQueueDataUseCase(configuration, configurationState),
+                cramMode = configurationState.cardsSelectorState.cramMode.value
             )
 
             practiceQueue.state
@@ -143,7 +145,8 @@ class VocabPracticeViewModel(
             is VocabPracticeQueueState.Summary -> {
                 _state.value = ScreenState.Summary(
                     practiceDuration = queueState.duration,
-                    results = queueState.items
+                    results = queueState.items,
+                    isCramMode = queueState.isCramMode
                 )
             }
         }
@@ -153,7 +156,8 @@ class VocabPracticeViewModel(
         return VocabPracticeReviewState(
             progress = progress,
             reviewState = state.asImmutable,
-            answers = answers
+            answers = answers,
+            isCramMode = isCramMode
         )
     }
 

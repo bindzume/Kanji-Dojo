@@ -66,7 +66,8 @@ class LetterPracticeViewModel(
             updateConfigurationUseCase(configurationState.configuration)
 
             practiceQueue.initialize(
-                items = getQueueDataUseCase(configurationState.configuration)
+                items = getQueueDataUseCase(configurationState.configuration),
+                cramMode = configurationState.configuration.selectorState.cramMode.value
             )
 
             practiceQueue.state
@@ -135,7 +136,8 @@ class LetterPracticeViewModel(
         return ScreenState.Summary(
             duration = duration,
             accuracy = accuracy,
-            items = items
+            items = items,
+            isCramMode = isCramMode
         )
     }
 

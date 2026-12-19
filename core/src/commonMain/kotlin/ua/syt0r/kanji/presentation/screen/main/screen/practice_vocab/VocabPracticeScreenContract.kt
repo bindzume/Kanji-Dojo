@@ -44,7 +44,8 @@ interface VocabPracticeScreenContract {
 
         data class Summary(
             val practiceDuration: Duration,
-            val results: List<VocabSummaryItem>
+            val results: List<VocabSummaryItem>,
+            val isCramMode: Boolean = false
         ) : ScreenState
 
     }

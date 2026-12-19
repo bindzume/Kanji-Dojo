@@ -26,6 +26,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Checkbox
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.NavigateNext
@@ -267,7 +268,8 @@ fun PracticeConfigurationContainer(
 class PracticeConfigurationCardsSelectorState(
     val cardsCount: Int,
     val shuffle: MutableState<Boolean>,
-    val newCardsOrder: MutableState<PreferencesNewCardsOrder>
+    val newCardsOrder: MutableState<PreferencesNewCardsOrder>,
+    val cramMode: MutableState<Boolean> = mutableStateOf(false)
 ) {
     val range = 1f..cardsCount.toFloat()
     val selectedCountFloatState = mutableStateOf(cardsCount.toFloat())
@@ -351,6 +353,13 @@ fun PracticeConfigurationItemsSelector(
         Text(text = state.cardsCount.toString())
 
     }
+
+    PracticeConfigurationOption(
+        title = resolveString { commonPractice.cramModeTitle },
+        subtitle = resolveString { commonPractice.cramModeMessage },
+        checked = state.cramMode.value,
+        onChange = { state.cramMode.value = it }
+    )
 
     PracticeConfigurationOption(
         title = resolveString { commonPractice.shuffleConfigurationTitle },
@@ -572,6 +581,7 @@ fun PracticeSummaryContainer(
     summaryItemsCount: Int,
     onFinishClick: () -> Unit,
     extraHeaderContent: @Composable RowScope.() -> Unit = {},
+    extraFooterContent: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
 
@@ -623,6 +633,8 @@ fun PracticeSummaryContainer(
             HorizontalDivider()
 
         }
+
+        extraFooterContent?.invoke()
 
         Button(
             onClick = onFinishClick,
@@ -689,6 +701,66 @@ fun PracticeSummaryItem(
         leadingContent = { Text(index.plus(1).toString()) },
         onClick = onClick,
         headlineContent = header,
+        supportingContent = {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Insights,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+
+                Text(
+                    text = stringResource(
+                        Res.string.practice_summary_item_insights,
+                        totalReviews.getCompleted().toString(),
+                        resolveString { commonPractice.formattedSrsInterval(nextInterval) }
+                    ),
+                    fontSize = 12.sp
+                )
+            }
+        },
+        trailingContent = { Icon(Icons.AutoMirrored.Default.NavigateNext, null) }
+    )
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@Composable
+fun CramPracticeSummaryItem(
+    header: @Composable () -> Unit,
+    fails: Int,
+    totalReviews: Deferred<Int>,
+    nextInterval: Duration,
+    selected: Boolean,
+    onSelectionChange: (Boolean) -> Unit,
+    onClick: () -> Unit
+) {
+    AppListItem(
+        leadingContent = {
+            Checkbox(
+                checked = selected,
+                onCheckedChange = onSelectionChange
+            )
+        },
+        onClick = onClick,
+        headlineContent = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                header()
+                if (fails > 0) {
+                    Text(
+                        text = "×$fails",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+            }
+        },
         supportingContent = {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),

@@ -546,6 +546,13 @@ object JapaneseCommonPracticeStrings : CommonPracticeStrings {
     override val hardButton: String = "難しい"
     override val goodButton: String = "正解"
     override val easyButton: String = "簡単"
+    override val passButton: String = "合格"
+    override val failButton: String = "不合格"
+
+    override val cramModeTitle: String = "詰め込みモード"
+    override val cramModeMessage: String = "SRSの進捗に影響しません"
+    override val cramAgainButton: (Int) -> String = { "もう一度詰め込む ($it)" }
+    override val cramAgainSelectPrompt: String = "もう一度練習する項目を選択"
 
     override val summaryTimeSpentValue: (Duration) -> String = { formatDuration(it) }
 

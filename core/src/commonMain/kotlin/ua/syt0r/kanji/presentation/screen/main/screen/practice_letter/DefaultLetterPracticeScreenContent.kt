@@ -44,6 +44,16 @@ object DefaultLetterPracticeScreenContent : LetterPracticeScreenContract.Content
             },
             finishPractice = { viewModel.finishPractice() },
             onPracticeCompleted = { mainNavigationState.navigateBack() },
+            onCramAgain = { selectedItems ->
+                val newConfig = LetterPracticeScreenConfiguration(
+                    practiceType = configuration.practiceType,
+                    cards = selectedItems.map {
+                        LetterPracticeScreenConfiguration.Card(it.letter, it.deckId)
+                    },
+                    defaultCramMode = true
+                )
+                mainNavigationState.navigate(MainDestination.LetterPractice(newConfig))
+            }
         )
 
     }

@@ -77,7 +77,8 @@ fun VocabPracticeWritingUI(
     answers: PracticeAnswers,
     answerSelected: (PracticeAnswer) -> Unit,
     onInfoClick: () -> Unit,
-    onFeedbackClick: (JapaneseWord) -> Unit
+    onFeedbackClick: (JapaneseWord) -> Unit,
+    isCramMode: Boolean = false
 ) {
 
     AutoSwitchSelectedItemLaunchedEffect(reviewState)
@@ -181,7 +182,8 @@ fun VocabPracticeWritingUI(
         ExpandablePracticeAnswerButtonsRow(
             state = answersRowState,
             onClick = handleAnswer,
-            modifier = Modifier.align(Alignment.BottomCenter)
+            modifier = Modifier.align(Alignment.BottomCenter),
+            isCramMode = isCramMode
         )
 
     }

@@ -49,7 +49,8 @@ fun VocabPracticeReadingPickerUI(
     onInfoClick: () -> Unit,
     onAnswerSelected: (String) -> Unit,
     onNextClick: (PracticeAnswer) -> Unit,
-    onFeedbackClick: (JapaneseWord) -> Unit
+    onFeedbackClick: (JapaneseWord) -> Unit,
+    isCramMode: Boolean = false
 ) {
 
     Column(
@@ -143,7 +144,8 @@ fun VocabPracticeReadingPickerUI(
                 )
                 onNextClick(updatedAnswer)
             },
-            modifier = Modifier.width(IntrinsicSize.Max)
+            modifier = Modifier.width(IntrinsicSize.Max),
+            isCramMode = isCramMode
         )
     }
 }

@@ -50,7 +50,8 @@ class DefaultGetLetterPracticeReviewStateUseCase(
 
                             WritingPracticeInputMode.Character -> CharacterWriterConfiguration.CharacterInput
                         }
-                    )
+                    ),
+                    isCramMode = queueState.isCramMode
                 )
             }
 
@@ -58,7 +59,8 @@ class DefaultGetLetterPracticeReviewStateUseCase(
                 LetterPracticeReviewState.Reading(
                     layout = descriptor.layoutConfiguration,
                     itemData = queueState.data as LetterPracticeItemData.ReadingData,
-                    answers = queueState.answers
+                    answers = queueState.answers,
+                    isCramMode = queueState.isCramMode
                 )
             }
         }

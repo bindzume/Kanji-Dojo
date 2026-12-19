@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -35,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -62,6 +65,7 @@ import ua.syt0r.kanji.presentation.common.resolveString
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CramPracticeSummaryItem
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationCharactersPreview
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationContainer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationEnumSelector
@@ -94,7 +98,8 @@ fun LetterPracticeScreenUI(
     onWordClick: (JapaneseWord) -> Unit,
     onSummaryItemCLick: (LetterPracticeSummaryItem) -> Unit,
     finishPractice: () -> Unit,
-    onPracticeCompleted: () -> Unit
+    onPracticeCompleted: () -> Unit,
+    onCramAgain: ((List<LetterPracticeSummaryItem>) -> Unit)? = null
 ) {
 
     var showEarlyFinishDialog by rememberSaveable { mutableStateOf(false) }
@@ -150,7 +155,8 @@ fun LetterPracticeScreenUI(
             SummaryState(
                 screenState = it,
                 onItemClick = onSummaryItemCLick,
-                onFinishClick = onPracticeCompleted
+                onFinishClick = onPracticeCompleted,
+                onCramAgain = onCramAgain
             )
         }
     )
@@ -349,8 +355,35 @@ private fun ReviewState(
 private fun SummaryState(
     screenState: ScreenState.Summary,
     onItemClick: (LetterPracticeSummaryItem) -> Unit,
-    onFinishClick: () -> Unit
+    onFinishClick: () -> Unit,
+    onCramAgain: ((List<LetterPracticeSummaryItem>) -> Unit)? = null
 ) {
+
+    val selectedIndices = remember { mutableStateMapOf<Int, Boolean>() }
+
+    val cramFooter: (@Composable () -> Unit)? = if (screenState.isCramMode && onCramAgain != null) {
+        {
+            val selectedItems = screenState.items.filterIndexed { index, _ ->
+                selectedIndices[index] == true
+            }
+            Button(
+                onClick = { onCramAgain(selectedItems) },
+                enabled = selectedItems.isNotEmpty(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Text(
+                    text = if (selectedItems.isEmpty()) {
+                        resolveString { commonPractice.cramAgainSelectPrompt }
+                    } else {
+                        resolveString { commonPractice.cramAgainButton(selectedItems.size) }
+                    }
+                )
+            }
+        }
+    } else null
 
     PracticeSummaryContainer(
         practiceDuration = screenState.duration,
@@ -363,23 +396,31 @@ private fun SummaryState(
                     data = "${screenState.accuracy}%"
                 )
             }
-        }
+        },
+        extraFooterContent = cramFooter
     ) {
 
         screenState.items.takeIf { it.isNotEmpty() }
             ?.forEachIndexed { index, item ->
-                PracticeSummaryItem(
-                    index = index,
-                    header = {
-                        Text(
-                            text = item.letter,
-                            modifier = Modifier
-                        )
-                    },
-                    totalReviews = item.totalReviews,
-                    nextInterval = item.nextInterval,
-                    onClick = { onItemClick(item) }
-                )
+                if (screenState.isCramMode) {
+                    CramPracticeSummaryItem(
+                        header = { Text(text = item.letter) },
+                        fails = item.fails,
+                        totalReviews = item.totalReviews,
+                        nextInterval = item.nextInterval,
+                        selected = selectedIndices[index] == true,
+                        onSelectionChange = { selectedIndices[index] = it },
+                        onClick = { onItemClick(item) }
+                    )
+                } else {
+                    PracticeSummaryItem(
+                        index = index,
+                        header = { Text(text = item.letter) },
+                        totalReviews = item.totalReviews,
+                        nextInterval = item.nextInterval,
+                        onClick = { onItemClick(item) }
+                    )
+                }
             }
             ?: PracticeSummaryEmptyList()
 

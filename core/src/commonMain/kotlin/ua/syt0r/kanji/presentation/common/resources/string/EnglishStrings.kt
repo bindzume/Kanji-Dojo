@@ -563,6 +563,13 @@ object EnglishCommonPracticeStrings : CommonPracticeStrings {
     override val hardButton: String = "Hard"
     override val goodButton: String = "Good"
     override val easyButton: String = "Easy"
+    override val passButton: String = "Pass"
+    override val failButton: String = "Fail"
+
+    override val cramModeTitle: String = "Cram Mode"
+    override val cramModeMessage: String = "Reviews won't affect SRS progress"
+    override val cramAgainButton: (Int) -> String = { "Cram Again ($it)" }
+    override val cramAgainSelectPrompt: String = "Select items to cram again"
 
     override val summaryTimeSpentValue: (Duration) -> String = { formatDuration(it) }
 

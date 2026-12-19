@@ -30,7 +30,7 @@ interface PracticeQueue<State, Descriptor> {
 
     val state: StateFlow<State>
 
-    suspend fun initialize(items: List<Descriptor>)
+    suspend fun initialize(items: List<Descriptor>, cramMode: Boolean = false)
     suspend fun submitAnswer(answer: PracticeAnswer)
     fun immediateFinish()
 
@@ -43,6 +43,7 @@ interface PracticeQueueItem<T : PracticeQueueItem<T>> {
     val deckId: Long
     val repeats: Int
     val totalMistakes: Int
+    val fails: Int
     val data: Deferred<Any>
 
     fun copyForRepeat(answer: PracticeAnswer): T
@@ -73,6 +74,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
 
     protected open lateinit var queue: MutableList<QueueItem>
     protected val summaryItems = mutableMapOf<SrsCardKey, SummaryItem>()
+    protected var isCramMode: Boolean = false
 
     protected lateinit var practiceStartInstant: Instant
     private lateinit var currentReviewStartInstant: Instant
@@ -101,7 +103,8 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     protected abstract suspend fun getReviewState(item: QueueItem, answers: PracticeAnswers): State
     protected abstract fun getSummaryState(): State
 
-    override suspend fun initialize(items: List<Descriptor>) {
+    override suspend fun initialize(items: List<Descriptor>, cramMode: Boolean) {
+        isCramMode = cramMode
         practiceStartInstant = timeUtils.now()
         queue = items.map { it.toQueueItem() }.toMutableList()
         updateState()
@@ -123,10 +126,15 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     }
 
     protected fun getProgress(): PracticeQueueProgress {
+        val queueKeys = if (isCramMode) queue.map { it.srsCardKey }.toSet() else null
         return PracticeQueueProgress(
             pending = queue.count { it.repeats == 0 },
             repeats = queue.count { it.repeats > 0 },
-            completed = summaryItems.filter { it.value.nextInterval >= 1.days }.size
+            completed = if (isCramMode) {
+                summaryItems.keys.count { it !in queueKeys!! }
+            } else {
+                summaryItems.filter { it.value.nextInterval >= 1.days }.size
+            }
         )
     }
 
@@ -145,18 +153,25 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
 
         saveSummaryData(updatedItem)
 
-        val instant = timeUtils.now()
-        val reviewDuration = instant - currentReviewStartInstant
+        if (isCramMode) {
+            if (answer.srsAnswer.grade == CRAM_FAIL_GRADE) {
+                placeItemBackToQueue(updatedItem)
+            }
+            updateState()
+        } else {
+            val instant = timeUtils.now()
+            val reviewDuration = instant - currentReviewStartInstant
 
-        if (answer.srsAnswer.card.interval < 1.days) {
-            placeItemBackToQueue(updatedItem)
+            if (answer.srsAnswer.card.interval < 1.days) {
+                placeItemBackToQueue(updatedItem)
+            }
+
+            updateState()
+
+            srsCardRepository.update(item.srsCardKey, answer.srsAnswer.card)
+            saveReviewHistory(item, answer, instant, reviewDuration)
+            reviewReporter.reportReview(updatedItem, answer, reviewDuration)
         }
-
-        updateState()
-
-        srsCardRepository.update(item.srsCardKey, answer.srsAnswer.card)
-        saveReviewHistory(item, answer, instant, reviewDuration)
-        reviewReporter.reportReview(updatedItem, answer, reviewDuration)
     }
 
     private suspend fun updateState() {
@@ -238,6 +253,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     companion object {
         private const val MIN_QUEUE_POSITION_SHIFT = 3
         private const val MAX_QUEUE_POSITION_SHIFT = 10
+        private const val CRAM_FAIL_GRADE = 1 // FsrsReviewRating.Again.grade
     }
 
 }

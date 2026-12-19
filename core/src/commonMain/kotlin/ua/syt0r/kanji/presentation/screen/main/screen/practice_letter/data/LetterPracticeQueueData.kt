@@ -22,12 +22,14 @@ sealed interface LetterPracticeQueueState {
         val data: LetterPracticeItemData,
         val currentItemRepeat: Int,
         val progress: PracticeQueueProgress,
-        val answers: PracticeAnswers
+        val answers: PracticeAnswers,
+        val isCramMode: Boolean = false
     ) : LetterPracticeQueueState
 
     data class Summary(
         val duration: Duration,
-        val items: List<LetterPracticeSummaryItem>
+        val items: List<LetterPracticeSummaryItem>,
+        val isCramMode: Boolean = false
     ) : LetterPracticeQueueState
 
 }
@@ -70,6 +72,7 @@ data class LetterPracticeQueueItem(
     override val deckId: Long,
     override val repeats: Int,
     override val totalMistakes: Int,
+    override val fails: Int = 0,
     override val data: Deferred<LetterPracticeItemData>
 ) : PracticeQueueItem<LetterPracticeQueueItem> {
 
@@ -77,7 +80,8 @@ data class LetterPracticeQueueItem(
         return copy(
             srsCard = answer.srsAnswer.card,
             repeats = repeats + 1,
-            totalMistakes = totalMistakes + answer.mistakes
+            totalMistakes = totalMistakes + answer.mistakes,
+            fails = if (answer.srsAnswer.grade == 1) fails + 1 else fails
         )
     }
 
@@ -87,11 +91,15 @@ sealed interface LetterPracticeSummaryItem : PracticeSummaryItem {
 
     val letter: String
     override val nextInterval: Duration
+    val fails: Int
+    val deckId: Long
 
     data class Writing(
         override val letter: String,
         override val nextInterval: Duration,
         override val totalReviews: Deferred<Int>,
+        override val fails: Int,
+        override val deckId: Long,
         val strokeCount: Int,
         val mistakes: Int
     ) : LetterPracticeSummaryItem
@@ -99,7 +107,9 @@ sealed interface LetterPracticeSummaryItem : PracticeSummaryItem {
     data class Reading(
         override val letter: String,
         override val totalReviews: Deferred<Int>,
-        override val nextInterval: Duration
+        override val nextInterval: Duration,
+        override val fails: Int,
+        override val deckId: Long
     ) : LetterPracticeSummaryItem
 
 }

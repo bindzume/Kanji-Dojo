@@ -88,14 +88,19 @@ class DefaultVocabPracticeQueue(
         return VocabPracticeQueueState.Review(
             progress = getProgress(),
             state = item.data.await().toReviewState(coroutineScope),
-            answers = answers
+            answers = answers,
+            isCramMode = isCramMode
         )
     }
 
     override fun getSummaryState(): VocabPracticeQueueState {
+        val items = summaryItems.values.toList().let {
+            if (isCramMode) it.sortedByDescending { item -> item.fails } else it
+        }
         return VocabPracticeQueueState.Summary(
             duration = timeUtils.now() - practiceStartInstant,
-            items = summaryItems.values.toList()
+            items = items,
+            isCramMode = isCramMode
         )
     }
 

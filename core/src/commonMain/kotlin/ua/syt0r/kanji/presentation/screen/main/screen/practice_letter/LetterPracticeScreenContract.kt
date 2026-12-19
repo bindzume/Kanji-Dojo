@@ -60,6 +60,7 @@ interface LetterPracticeScreenContract {
             val duration: Duration,
             val accuracy: Float?,
             val items: List<LetterPracticeSummaryItem>,
+            val isCramMode: Boolean = false
         ) : ScreenState
 
     }

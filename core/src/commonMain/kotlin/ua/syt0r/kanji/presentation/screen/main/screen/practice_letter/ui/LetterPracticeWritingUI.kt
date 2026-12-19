@@ -60,6 +60,7 @@ import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Material3BottomSheetScaffold
 import ua.syt0r.kanji.presentation.common.ui.Orientation
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CharacterWritingProgress
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CramAnswerButtonsRow
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswerButtonsContainer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswerButtonsRow
@@ -240,7 +241,8 @@ private sealed interface LetterWritingButtonsState {
     object StudyButtons : LetterWritingButtonsState
     data class DefaultButtons(
         val answers: PracticeAnswers,
-        val mistakes: Int
+        val mistakes: Int,
+        val isCramMode: Boolean = false
     ) : LetterWritingButtonsState
 }
 
@@ -257,7 +259,8 @@ private fun State<LetterPracticeReviewState.Writing>.toAnswerButtonsState(): Sta
                     if (currentState.isStudyMode.value) LetterWritingButtonsState.StudyButtons
                     else LetterWritingButtonsState.DefaultButtons(
                         answers = currentState.answers,
-                        mistakes = progress.mistakes
+                        mistakes = progress.mistakes,
+                        isCramMode = currentState.isCramMode
                     )
                 }
 
@@ -328,13 +331,21 @@ private fun AnswerButtons(
                 }
 
                 is LetterWritingButtonsState.DefaultButtons -> {
-                    PracticeAnswerButtonsRow(
-                        answers = writingButtonsState.answers,
-                        onClick = {
-                            val updatedAnswer = it.copy(mistakes = writingButtonsState.mistakes)
-                            answerSelected(updatedAnswer)
-                        }
-                    )
+                    val onClick: (PracticeAnswer) -> Unit = {
+                        val updatedAnswer = it.copy(mistakes = writingButtonsState.mistakes)
+                        answerSelected(updatedAnswer)
+                    }
+                    if (writingButtonsState.isCramMode) {
+                        CramAnswerButtonsRow(
+                            answers = writingButtonsState.answers,
+                            onClick = onClick
+                        )
+                    } else {
+                        PracticeAnswerButtonsRow(
+                            answers = writingButtonsState.answers,
+                            onClick = onClick
+                        )
+                    }
                 }
             }
         }

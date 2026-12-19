@@ -18,7 +18,8 @@ import kotlin.time.Duration
 @Serializable
 data class VocabPracticeScreenConfiguration(
     val cards: List<Card>,
-    val practiceType: ScreenVocabPracticeType
+    val practiceType: ScreenVocabPracticeType,
+    val defaultCramMode: Boolean = false
 ) {
 
     @Serializable
@@ -114,12 +115,16 @@ data class VocabExampleSentence(
 data class VocabPracticeReviewState(
     val progress: PracticeQueueProgress,
     val reviewState: VocabReviewState,
-    val answers: PracticeAnswers
+    val answers: PracticeAnswers,
+    val isCramMode: Boolean = false
 )
 
 data class VocabSummaryItem(
     val reading: FuriganaString,
     val vocabReference: InfoScreenData.Vocab,
     override val totalReviews: Deferred<Int>,
-    override val nextInterval: Duration
+    override val nextInterval: Duration,
+    val fails: Int = 0,
+    val cardId: Long = 0,
+    val deckId: Long = 0
 ) : PracticeSummaryItem

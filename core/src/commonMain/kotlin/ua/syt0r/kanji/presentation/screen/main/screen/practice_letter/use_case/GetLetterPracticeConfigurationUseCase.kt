@@ -50,7 +50,8 @@ class DefaultGetLetterPracticeConfigurationUseCase(
         val selectorState = PracticeConfigurationCardsSelectorState(
             cardsCount = configuration.cards.size,
             shuffle = mutableStateOf(practicePreferences.shuffle.get()),
-            newCardsOrder = mutableStateOf(practicePreferences.newCardsOrder.get())
+            newCardsOrder = mutableStateOf(practicePreferences.newCardsOrder.get()),
+            cramMode = mutableStateOf(configuration.defaultCramMode)
         )
 
         val unfilteredResultCardsList = derivedStateOf {
