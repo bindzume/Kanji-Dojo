@@ -52,7 +52,7 @@ object DefaultLetterPracticeScreenContent : LetterPracticeScreenContract.Content
                     },
                     defaultCramMode = true
                 )
-                mainNavigationState.navigate(MainDestination.LetterPractice(newConfig))
+                mainNavigationState.navigateToTop(MainDestination.LetterPractice(newConfig))
             }
         )
 

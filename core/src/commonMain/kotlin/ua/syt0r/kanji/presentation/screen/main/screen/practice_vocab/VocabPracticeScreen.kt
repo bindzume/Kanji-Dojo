@@ -46,7 +46,7 @@ fun VocabPracticeScreen(
                 practiceType = configuration.practiceType,
                 defaultCramMode = true
             )
-            mainNavigationState.navigate(MainDestination.VocabPractice(newConfig))
+            mainNavigationState.navigateToTop(MainDestination.VocabPractice(newConfig))
         }
     )
 
